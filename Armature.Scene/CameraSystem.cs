@@ -54,7 +54,7 @@ public class CameraSystem : ISystem
         if (viewport.X != 0 && viewport.Y != 0) 
             camera.AspectRatio = (float)viewport.X / viewport.Y;
 
-        var view = float4x4.CreateLookAt(transform.Position, transform.Position + TransformExtensions.Forward(transform),
+        var view = float4x4.CreateLookAt(float3.Zero, TransformExtensions.Forward(transform),
             float3.UnitY);
         var proj = float4x4.CreatePerspectiveFieldOfView(camera.Fov, camera.AspectRatio, camera.ZNear, camera.ZFar);
 

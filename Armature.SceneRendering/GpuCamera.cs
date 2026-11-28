@@ -3,7 +3,7 @@ using Brutal.Numerics;
 
 namespace Armature.SceneRendering;
 
-[StructLayout(LayoutKind.Explicit, Size = 352)]
+[StructLayout(LayoutKind.Explicit, Size = 336)]
 public record struct GpuCamera
 {
     [FieldOffset(0)]
@@ -22,8 +22,5 @@ public record struct GpuCamera
     public float4x4 InvProj;
     
     [FieldOffset(320)]
-    public float3 Position;
-    
-    [FieldOffset(336)]
     public float2 InvViewport;
 }

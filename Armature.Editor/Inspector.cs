@@ -1,3 +1,4 @@
+using Armature.Core;
 using Armature.Scene;
 using Armature.Scene.Components;
 using Brutal.ImGuiApi;
@@ -135,9 +136,10 @@ public sealed class Inspector : IEditorWindow
         }
     }
 
-    private void DrawTransform(ref TransformComponent c)
+    private unsafe void DrawTransform(ref TransformComponent c)
     {
-        ImGui.DragFloat3("Position"u8, ref c.Position, 0.05f);
+        fixed (double3* p = &c.Position)
+            ImGui.DragScalarN("Position"u8, ImGuiDataType.Double, p, 3, 0.05f, format: "%.3f"u8);
         ImGui.DragFloat3("Scale"u8, ref c.Scale, 0.01f);
     }
 

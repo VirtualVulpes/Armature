@@ -19,7 +19,7 @@ public interface IComponentDef
 
 public sealed record TransformDef : IComponentDef
 {
-    public float3 Position = float3.Zero;
+    public double3 Position = double3.Zero;
     public floatQuat Rotation = floatQuat.Identity;
     public float3 Scale = float3.One;
 
@@ -27,7 +27,7 @@ public sealed record TransformDef : IComponentDef
     {
         return new TransformDef
         {
-            Position = float3.Zero,
+            Position = double3.Zero,
             Rotation = floatQuat.Identity,
             Scale = float3.One
         };

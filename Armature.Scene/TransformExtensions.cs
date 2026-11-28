@@ -1,3 +1,4 @@
+using Armature.Core;
 using Armature.Scene.Components;
 using Brutal.Numerics;
 
@@ -5,28 +6,28 @@ namespace Armature.Scene;
 
 public static class TransformExtensions
 {
-    public static float4x4 GetWorldMatrix(World world, Entity entity)
+    public static float4x4 GetWorldRenderMatrix(World world, Entity entity, double3 cameraPos)
     {
         var transform = world.GetComponent<TransformComponent>(entity);
-        var localMatrix = GetModelMatrix(transform);
+        var localMatrix = GetRenderMatrix(transform, cameraPos);
 
         if (!world.HasComponent<ParentComponent>(entity))
             return localMatrix;
 
         var parent = world.GetComponent<ParentComponent>(entity).Parent;
-        return localMatrix * GetWorldMatrix(world, parent);
+        return localMatrix * GetWorldRenderMatrix(world, parent, cameraPos);
     }
     
-    public static float4x4 GetModelMatrix(TransformComponent transform)
+    public static float4x4 GetRenderMatrix(TransformComponent transform, double3 cameraPos)
     {
         return float4x4.CreateScale(transform.Scale) *
                float4x4.CreateFromQuaternion(transform.Rotation) *
-               float4x4.CreateTranslation(transform.Position);
+               float4x4.CreateTranslation(MathEx.ToFloat3(transform.Position - cameraPos));
     }
 
     public static void MoveLocal(ref TransformComponent transform, float3 delta)
     {
-        transform.Position += Right(transform) * delta.X + float3.UnitY * delta.Y + Forward(transform) * delta.Z;
+        transform.Position += MathEx.ToDouble3(Right(transform) * delta.X + float3.UnitY * delta.Y + Forward(transform) * delta.Z);
     }
 
     public static void RotateLocal(ref TransformComponent transform, float3 axis, float angle)

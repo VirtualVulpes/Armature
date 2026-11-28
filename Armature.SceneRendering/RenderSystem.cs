@@ -30,6 +30,7 @@ public sealed class RenderSystem : ISystem
         float4x4.Invert(camera.View, out var invView);
         float4x4.Invert(camera.Proj, out var invProj);
         var invViewport = new float2(1.0f / camera.ViewportSize.X, 1.0f / camera.ViewportSize.Y);
+        Scene.CameraOrigin = camera.Position;
         Scene.Camera = new GpuCamera
         {
             View = camera.View,
@@ -37,7 +38,6 @@ public sealed class RenderSystem : ISystem
             ViewProj = camera.View * camera.Proj,
             InvView = invView,
             InvProj = invProj,
-            Position = camera.Position,
             InvViewport = invViewport
         };
     }
@@ -58,7 +58,7 @@ public sealed class RenderSystem : ISystem
 
             Scene.Objects[Scene.ObjectCount++] = new RenderObject
             {
-                ModelMatrix = TransformExtensions.GetWorldMatrix(_world, item.Entity),
+                ModelMatrix = TransformExtensions.GetWorldRenderMatrix(_world, item.Entity, Scene.CameraOrigin),
                 PipelineId = item.C2.PipelineId,
                 MeshId = item.C3.MeshId,
                 Color = item.C4.Color,
@@ -74,7 +74,7 @@ public sealed class RenderSystem : ISystem
 
             Scene.Objects[Scene.ObjectCount++] = new RenderObject
             {
-                ModelMatrix = TransformExtensions.GetWorldMatrix(_world, item.Entity),
+                ModelMatrix = TransformExtensions.GetWorldRenderMatrix(_world, item.Entity, Scene.CameraOrigin),
                 PipelineId = item.C2.PipelineId,
                 MeshId = item.C3.MeshId,
                 TextureId = item.C4.TextureId,
@@ -96,7 +96,7 @@ public sealed class RenderSystem : ISystem
 
         foreach (var light in query)
         {
-            var world = TransformExtensions.GetWorldMatrix(_world, light.Entity);
+            var world = TransformExtensions.GetWorldRenderMatrix(_world, light.Entity, Scene.CameraOrigin);
             Scene.Lights[Scene.LightCount++] = new GpuLight
             {
                 Position = world.Translation,
