@@ -41,7 +41,7 @@ public sealed class MeshPipelineBuilder(DeviceEx device, PipelineManager pipelin
         {
             DepthTestEnable = true,
             DepthWriteEnable = true,
-            DepthCompareOp = VkCompareOp.Less,
+            DepthCompareOp = VkCompareOp.Greater,
             DepthBoundsTestEnable = false,
             StencilTestEnable = false
         };

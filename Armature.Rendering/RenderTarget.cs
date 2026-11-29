@@ -84,7 +84,7 @@ public sealed class RenderTarget : IDisposable
     }
 
     public VkRenderingAttachmentInfo AsDepthAttachment(CommandBuffer cmd, RenderTarget? resolve = null, bool overwritesAll = false,
-        float clear = 1.0f, bool store = true)
+        float clear = 0.0f, bool store = true)
     {
         Image.TransitionTo(cmd, VkImageLayout.DepthAttachmentOptimal,
             VkPipelineStageFlags.EarlyFragmentTestsBit | VkPipelineStageFlags.LateFragmentTestsBit,

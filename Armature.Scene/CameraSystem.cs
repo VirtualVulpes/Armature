@@ -1,3 +1,4 @@
+using Armature.Core;
 using Armature.Scene.Components;
 using Armature.Scene.Systems;
 using Brutal.Numerics;
@@ -56,7 +57,7 @@ public class CameraSystem : ISystem
 
         var view = float4x4.CreateLookAt(float3.Zero, TransformExtensions.Forward(transform),
             float3.UnitY);
-        var proj = float4x4.CreatePerspectiveFieldOfView(camera.Fov, camera.AspectRatio, camera.ZNear, camera.ZFar);
+        var proj = MathEx.CreatePerspectiveFieldOfView(camera.Fov, camera.AspectRatio, camera.ZNear);
 
         return new CameraData
         {
