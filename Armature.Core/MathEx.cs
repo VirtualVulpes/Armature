@@ -15,6 +15,7 @@ public static class MathEx
     }
 
     public static doubleQuat ToDouble(floatQuat q) => new doubleQuat(q.X, q.Y, q.Z, q.W);
+    public static floatQuat ToFloat(doubleQuat q) => new floatQuat((float)q.X, (float)q.Y, (float)q.Z, (float)q.W);
 
     // reversed-z with infinite far plane
     public static float4x4 CreatePerspectiveFieldOfView(float fov, float aspectRatio, float nearPlane)

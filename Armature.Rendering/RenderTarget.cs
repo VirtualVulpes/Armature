@@ -112,7 +112,7 @@ public sealed class RenderTarget : IDisposable
                 VkAccessFlags.DepthStencilAttachmentWriteBit, VkImageAspectFlags.DepthBit, discardContents: true);
             resolve.HasData = true;
 
-            info.ResolveMode = VkResolveModeFlags.SampleZeroBit;
+            info.ResolveMode = VkResolveModeFlags.MaxBit;
             info.ResolveImageView = resolve.View.VkImageView;
             info.ResolveImageLayout = VkImageLayout.DepthAttachmentOptimal;
         }
