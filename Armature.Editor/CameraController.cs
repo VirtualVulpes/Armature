@@ -16,7 +16,7 @@ public class CameraController
     private float _yaw;
     private float _pitch;
 
-    private const float Speed = 5.0f;
+    private const float Speed = 500000.0f;
     private const float Sensitivity = 0.001f;
     
     public CameraController(InputManager inputManager, ViewportState viewport, World world, CameraSystem cameraSystem)

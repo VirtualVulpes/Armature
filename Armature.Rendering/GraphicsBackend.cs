@@ -1,3 +1,4 @@
+using Armature.Core;
 using Armature.Rendering.Passes;
 using Armature.Vulkan;
 using Brutal.GlfwApi;
@@ -21,13 +22,13 @@ public sealed class GraphicsBackend : IDisposable
 
     public void WaitIdle() => Context.Device.WaitIdle();
 
-    public GraphicsBackend(GlfwWindow window, GraphicsOutputMode targetMode = GraphicsOutputMode.Swapchain)
+    public GraphicsBackend(GlfwWindow window, SimulationTime time, GraphicsOutputMode targetMode = GraphicsOutputMode.Swapchain)
     {
         Context = new VulkanContext(window);
         CoreDescriptors = new CoreDescriptors(Context);
         Pipelines = new PipelineManager(Context.Device);
         CmdManager = new CommandBufferManager(Context.Device, Context.Queue, Context.CommandPool);
-        Renderer = new Renderer(Context, window, CoreDescriptors);
+        Renderer = new Renderer(Context, window, CoreDescriptors, time);
 
         TargetMode = targetMode;
 

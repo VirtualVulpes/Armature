@@ -9,10 +9,12 @@ public sealed class MeshManager : IDisposable
     private uint _nextId;
     private readonly VmaAllocator _allocator;
 
-    private readonly Dictionary<MeshId, Mesh> _meshes = new();
     private readonly Dictionary<MeshId, GpuMesh> _gpuMeshes = new();
     private readonly Dictionary<string, MeshId> _names = new();
     private readonly Dictionary<MeshId, string> _namesReverse = new();
+
+    private readonly Queue<(ulong Frame, GpuMesh Mesh)> _pendingDelete = new();
+    private ulong _frame;
 
     public MeshManager(VmaAllocator allocator)
     {
@@ -23,11 +25,10 @@ public sealed class MeshManager : IDisposable
     {
         var meshId = new MeshId(_nextId++);
 
-        _meshes.Add(meshId, mesh);
         _names.Add(name, meshId);
         _namesReverse.Add(meshId, name);
 
-        UploadMesh(meshId);
+        UploadMesh(meshId, mesh);
 
         return meshId;
     }
@@ -35,43 +36,47 @@ public sealed class MeshManager : IDisposable
     public MeshId AddMesh(Mesh mesh)
     {
         var meshId = new MeshId(_nextId++);
-        _meshes.Add(meshId, mesh);
-        UploadMesh(meshId);
+        UploadMesh(meshId, mesh);
         return meshId;
     }
 
-    // TODO: defer
     public bool RemoveMesh(MeshId id)
     {
-        if (!_gpuMeshes.Remove(id, out var mesh)) return false;
-
-        mesh.Dispose();
-        _meshes.Remove(id);
-
-        if (_namesReverse.TryGetValue(id, out var name))
+        var removed = false;
+        if (_gpuMeshes.Remove(id, out var gpu))
         {
-            _names.Remove(name);
-            _namesReverse.Remove(id);
+            _pendingDelete.Enqueue((_frame, gpu));
+            removed = true;
         }
+        
+        if (_namesReverse.Remove(id, out var name))
+            _names.Remove(name);
 
-        return true;
+        return removed;
     }
 
-    private void UploadMesh(MeshId meshId)
+    private void UploadMesh(MeshId meshId, Mesh mesh)
     {
-        var mesh = _meshes[meshId];
         _gpuMeshes.Add(meshId, GpuMesh.Create(_allocator, mesh.Vertices, mesh.Indices));
     }
-
-    public bool HasMesh(string name) => _names.ContainsKey(name);
-    public bool HasMesh(MeshId id) => _meshes.ContainsKey(id);
-
-    public Mesh GetMesh(MeshId meshId) => _meshes[meshId];
+    
     public GpuMesh GetGpuMesh(MeshId meshId) => _gpuMeshes[meshId];
     public MeshId GetMeshId(string name) => _names[name];
+
+    public void CollectGarbage(ulong frame)
+    {
+        _frame = frame;
+        while (_pendingDelete.TryPeek(out var p) && frame >= p.Frame + RenderConstants.MaxFramesInFlight)
+        {
+            _pendingDelete.Dequeue();
+            p.Mesh.Dispose();
+        }
+    }
     
     public void Dispose()
     {
+        while (_pendingDelete.TryDequeue(out var p)) p .Mesh.Dispose();
+
         foreach (var mesh in _gpuMeshes.Values)
         {
             mesh.Dispose();

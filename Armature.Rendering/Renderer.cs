@@ -1,3 +1,4 @@
+using Armature.Core;
 using Armature.Rendering.Passes;
 using Armature.Vulkan;
 using Brutal.GlfwApi;
@@ -19,8 +20,8 @@ public sealed class Renderer : IDisposable
 
     private readonly VulkanContext _context;
     private readonly GlfwWindow _window;
-
     private readonly CoreDescriptors _coreDescriptors;
+    private readonly SimulationTime _time;
 
     private readonly FrameResources[] _frameResources = new FrameResources[RenderConstants.MaxFramesInFlight];
     public RenderTargets Targets { get; private set; }
@@ -37,11 +38,12 @@ public sealed class Renderer : IDisposable
 
     public VkSampleCountFlags MsaaSamples { get; }
 
-    public Renderer(VulkanContext context, GlfwWindow window, CoreDescriptors coreDescriptors)
+    public Renderer(VulkanContext context, GlfwWindow window, CoreDescriptors coreDescriptors, SimulationTime time)
     {
         _context = context;
         _window = window;
         _coreDescriptors = coreDescriptors;
+        _time = time;
 
         for (var i = 0; i < _passes.Length; i++)
         {
@@ -161,6 +163,7 @@ public sealed class Renderer : IDisposable
         PresentFrame(imageIndex, isSuboptimal);
 
         _frameIndex = (_frameIndex + 1) % RenderConstants.MaxFramesInFlight;
+        _time.Frames++;
     }
 
     private bool BeginFrame(out int imageIndex, out bool isSuboptimal)
