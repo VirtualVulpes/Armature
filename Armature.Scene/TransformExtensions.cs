@@ -6,28 +6,36 @@ namespace Armature.Scene;
 
 public static class TransformExtensions
 {
-    public static float4x4 GetWorldRenderMatrix(World world, Entity entity, double3 cameraPos)
+    public static float4x4 GetWorldRenderMatrix(World world, Entity entity, double3 cameraPos) =>
+        GetRenderMatrix(GetWorldTransform(world, entity), cameraPos);
+
+    public static TransformComponent GetWorldTransform(World world, Entity entity)
     {
-        var transform = world.GetComponent<TransformComponent>(entity);
-        var localMatrix = GetRenderMatrix(transform, cameraPos);
-
+        var local = world.GetComponent<TransformComponent>(entity);
+        
         if (!world.HasComponent<ParentComponent>(entity))
-            return localMatrix;
+            return local;
+        
+        var parent = GetWorldTransform(world, world.GetComponent<ParentComponent>(entity).Parent);
 
-        var parent = world.GetComponent<ParentComponent>(entity).Parent;
-        return localMatrix * GetWorldRenderMatrix(world, parent, cameraPos);
+        return new TransformComponent
+        {
+            Position = parent.Position + double3.Transform(local.Position * MathEx.ToDouble(parent.Scale), MathEx.ToDouble(parent.Rotation)),
+            Rotation = local.Rotation * parent.Rotation,
+            Scale = local.Scale * parent.Scale
+        };
     }
     
     public static float4x4 GetRenderMatrix(TransformComponent transform, double3 cameraPos)
     {
         return float4x4.CreateScale(transform.Scale) *
                float4x4.CreateFromQuaternion(transform.Rotation) *
-               float4x4.CreateTranslation(MathEx.ToFloat3(transform.Position - cameraPos));
+               float4x4.CreateTranslation(MathEx.ToFloat(transform.Position - cameraPos));
     }
 
     public static void MoveLocal(ref TransformComponent transform, float3 delta)
     {
-        transform.Position += MathEx.ToDouble3(Right(transform) * delta.X + float3.UnitY * delta.Y + Forward(transform) * delta.Z);
+        transform.Position += MathEx.ToDouble(Right(transform) * delta.X + float3.UnitY * delta.Y + Forward(transform) * delta.Z);
     }
 
     public static void RotateLocal(ref TransformComponent transform, float3 axis, float angle)

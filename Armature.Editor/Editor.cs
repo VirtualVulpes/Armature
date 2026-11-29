@@ -14,7 +14,7 @@ public sealed class Editor : IDisposable
     private readonly EditorInput _input;
     private readonly ViewportTarget _viewportTarget;
 
-    private readonly Inspector _inspector;
+    public readonly Inspector Inspector;
     private readonly SceneView _sceneView;
     private readonly Viewport _viewport;
 
@@ -27,7 +27,7 @@ public sealed class Editor : IDisposable
         _viewportTarget = new ViewportTarget(graphics.Context.Allocator, graphics.Context.Device,
             graphics.SwapchainFormat, imGui, graphics.CoreDescriptors);
 
-        _inspector = new Inspector(world, selection);
+        Inspector = new Inspector(world, selection);
         _sceneView = new SceneView(world, selection, input);
         _viewport = new Viewport(_viewportTarget, viewportState, 4.0f / 3.0f);
 
@@ -52,7 +52,7 @@ public sealed class Editor : IDisposable
         ImGui.DockSpaceOverViewport(0, ImGui.GetMainViewport());
         ImGui.ShowDemoWindow();
         
-        _inspector.Draw();
+        Inspector.Draw();
         _sceneView.Draw();
         _viewport.Draw();
     }

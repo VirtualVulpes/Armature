@@ -1,4 +1,3 @@
-using Armature.Core;
 using Armature.Scene;
 using Armature.Scene.Components;
 using Brutal.ImGuiApi;
@@ -33,7 +32,7 @@ public sealed class Inspector : IEditorWindow
         Register<PipelineComponent>("Pipeline", DrawPipeline);
     }
 
-    private void Register<T>(string name, RefAction<T> draw, Func<T>? create = null) where T : struct
+    public void Register<T>(string name, RefAction<T> draw, Func<T>? create = null) where T : struct
     {
         _drawers[typeof(T)] = new ComponentDrawer<T>(name, draw, create);
     }
