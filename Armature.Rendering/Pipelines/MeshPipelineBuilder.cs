@@ -9,10 +9,11 @@ namespace Armature.Rendering.Pipelines;
 public sealed record MeshPipelineOptions
 {
     public VkFormat ColorFormat { get; init; }
-    public VkSampleCountFlags Samples { get; init; }= VkSampleCountFlags._1Bit;
-    public VkPolygonMode PolygonMode { get; init; }= VkPolygonMode.Fill;
+    public VkSampleCountFlags Samples { get; init; } = VkSampleCountFlags._1Bit;
+    public VkPolygonMode PolygonMode { get; init; } = VkPolygonMode.Fill;
     public ByteSize FragmentPushSize { get; init; }
     public DescriptorSetLayoutEx[] Layouts { get; init; } = [];
+    public VkCullModeFlags CullMode { get; init; } = VkCullModeFlags.BackBit;
 }
 
 public sealed class MeshPipelineBuilder(DeviceEx device, PipelineManager pipelines)
@@ -54,10 +55,10 @@ public sealed class MeshPipelineBuilder(DeviceEx device, PipelineManager pipelin
         var rasterizationState = new VkPipelineRasterizationStateCreateInfo
         {
             PolygonMode = o.PolygonMode,
-            CullMode = VkCullModeFlags.BackBit,
+            CullMode = o.CullMode,
             LineWidth = 1.0f
         };
-        
+
         List<VkPushConstantRange> push =
         [
             new()
@@ -78,7 +79,7 @@ public sealed class MeshPipelineBuilder(DeviceEx device, PipelineManager pipelin
                     StageFlags = VkShaderStageFlags.FragmentBit
                 });
         }
-        
+
         var pipelineDescription = new GraphicsPipelineDescription
         {
             RenderingCreateInfo = rendering,

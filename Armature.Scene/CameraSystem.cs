@@ -64,16 +64,9 @@ public class CameraSystem : ISystem
             View = view,
             Proj = proj,
             Position = transform.Position,
-            ViewportSize = viewport
+            ViewportSize = viewport,
+            Frustum = Frustum.FromViewProj(view * proj)
         };
-    }
-
-    public void Start()
-    {
-    }
-
-    public void Update(float deltaTime)
-    {
     }
     
     private void Resolve()

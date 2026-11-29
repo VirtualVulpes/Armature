@@ -185,6 +185,7 @@ public sealed class Inspector : IEditorWindow
         ImGui.Text($"FOV {float.RadiansToDegrees(c.Fov)}");
         ImGui.Text($"Z Near {c.ZNear}");
         ImGui.Text($"Z Far {c.ZFar}");
+        ImGui.Text($"Speed {c.Speed}");
     }
 
     private void DrawMesh(ref MeshComponent c)

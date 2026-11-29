@@ -15,11 +15,12 @@ public class CameraController
 
     private float _yaw;
     private float _pitch;
-
-    private const float Speed = 500000.0f;
+    
     private const float Sensitivity = 0.001f;
     
-    public CameraController(InputManager inputManager, ViewportState viewport, World world, CameraSystem cameraSystem)
+    public float SpeedMultiplier = 1.0f;
+
+    public CameraController(InputManager inputManager, World world, CameraSystem cameraSystem)
     {
         _world = world;
         _inputManager = inputManager;
@@ -45,6 +46,7 @@ public class CameraController
         }
         
         ref var transform = ref _world.GetComponent<TransformComponent>(_cameraSystem.ActiveCamera);
+        ref var camera = ref _world.GetComponent<CameraComponent>(_cameraSystem.ActiveCamera);
 
         // Camera movement
         var movement = float3.Zero;
@@ -62,7 +64,7 @@ public class CameraController
         if (_inputManager.IsKeyDown(GlfwKey.LeftControl))
             movement -= float3.UnitY;
 
-        TransformExtensions.MoveLocal(ref transform, float3.NormalizeOrZero(movement) * deltaTime * Speed);
+        TransformExtensions.MoveLocal(ref transform, float3.NormalizeOrZero(movement) * deltaTime * camera.Speed * SpeedMultiplier);
 
         // Camera rotation
         var mouseDelta = _inputManager.CursorDelta;

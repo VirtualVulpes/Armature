@@ -1,4 +1,5 @@
 using Armature.Rendering;
+using Armature.Scene;
 using Brutal.Numerics;
 
 namespace Armature.SceneRendering;
@@ -10,6 +11,7 @@ public sealed class SceneData
     public GpuLight[] Lights = [];
     public int LightCount;
     public double3 CameraOrigin; // CPU only
+    public Frustum Frustum; // CPU only, camera-relative
     public GpuCamera Camera;
 
     public ReadOnlySpan<RenderObject> ObjectSpan => Objects.AsSpan(0, ObjectCount);

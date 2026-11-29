@@ -31,6 +31,7 @@ public sealed class RenderSystem : ISystem
         float4x4.Invert(camera.Proj, out var invProj);
         var invViewport = new float2(1.0f / camera.ViewportSize.X, 1.0f / camera.ViewportSize.Y);
         Scene.CameraOrigin = camera.Position;
+        Scene.Frustum = camera.Frustum;
         Scene.Camera = new GpuCamera
         {
             View = camera.View,

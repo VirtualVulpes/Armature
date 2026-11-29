@@ -163,7 +163,7 @@ public sealed class Renderer : IDisposable
         PresentFrame(imageIndex, isSuboptimal);
 
         _frameIndex = (_frameIndex + 1) % RenderConstants.MaxFramesInFlight;
-        _time.Frames++;
+        _time.IncrementFrame();
     }
 
     private bool BeginFrame(out int imageIndex, out bool isSuboptimal)

@@ -6,4 +6,5 @@ public struct CameraComponent
     public float Fov;
     public float ZNear;
     public float ZFar;
+    public float Speed;
 }

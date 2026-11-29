@@ -111,10 +111,14 @@ public sealed record CameraDef : IComponentDef
     public float Fov = float.DegreesToRadians(60.0f);
     public float ZNear = 0.1f;
     public float ZFar = 100.0f;
- 
+    public float Speed = 5.0f;
+
     public void Apply(World world, Entity entity, IAssetResolver assets)
     {
         world.AddComponent(entity,
-            new CameraComponent { AspectRatio = AspectRatio, Fov = Fov, ZNear = ZNear, ZFar = ZFar });
+            new CameraComponent
+            {
+                AspectRatio = AspectRatio, Fov = Fov, ZNear = ZNear, ZFar = ZFar, Speed = Speed
+            });
     }
 }
