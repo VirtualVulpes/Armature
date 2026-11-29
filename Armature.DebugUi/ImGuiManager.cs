@@ -93,7 +93,7 @@ public sealed class ImGuiManager : IDisposable, IFrameListener, IUiCaptureState
         _window.OnScroll += OnScroll;
         
         graphics.Renderer.AddListener(this);
-        graphics.Renderer.AddPass(new ImGuiPass(this), RenderPhase.Overlay);
+        graphics.Renderer.AddPass(RenderPhase.Overlay, new ImGuiPass(this));
     }
 
     private void SetStyle()

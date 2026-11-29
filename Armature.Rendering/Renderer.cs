@@ -4,6 +4,7 @@ using Brutal.GlfwApi;
 using Brutal.Numerics;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
+using CommunityToolkit.HighPerformance;
 
 namespace Armature.Rendering;
 
@@ -28,8 +29,10 @@ public sealed class Renderer : IDisposable
 
     private bool _isFramebufferResized;
     private int _frameIndex;
-    
-    private readonly List<(RenderPhase Phase, IRenderPass Pass)> _passes = [];
+
+    private readonly List<(int Order, IRenderPass Pass)>[] _passes =
+        new List<(int, IRenderPass)>[Enum.GetValues<RenderPhase>().Length];
+
     private readonly List<IFrameListener> _listeners = [];
 
     public VkSampleCountFlags MsaaSamples { get; }
@@ -40,8 +43,13 @@ public sealed class Renderer : IDisposable
         _window = window;
         _coreDescriptors = coreDescriptors;
 
+        for (var i = 0; i < _passes.Length; i++)
+        {
+            _passes[i] = [];
+        }
+
         window.OnFramebufferSize += OnFramebufferResize;
-        
+
         MsaaSamples = (VkSampleCountFlags)int.Min(RenderConstants.DefaultMsaa, (int)GetMaxSampleCount());
 
         for (var i = 0; i < RenderConstants.MaxFramesInFlight; i++)
@@ -73,28 +81,36 @@ public sealed class Renderer : IDisposable
         _coreDescriptors.RegisterTarget(Targets.PostProcessB, 3);
     }
 
-    public void AddPass(IRenderPass pass, RenderPhase phase)
+    public void AddPass(RenderPhase phase, IRenderPass pass, int order = 0)
     {
-        var i = _passes.FindLastIndex(p => p.Phase <= phase) + 1;
-        _passes.Insert(i, (phase, pass));
-        if (pass is ITargetConsumer c) c.OnTargetsRecreated(Targets);
+        var list = _passes[(int)phase];
+        var entry = (order, pass);
+
+        var i = list.Count;
+        while (i > 0 && list[i - 1].Order > order) i--;
+        list.Insert(i, entry);
     }
 
-    public bool HasPass(Type type)
+    public bool HasPass(Type type, RenderPhase renderPhase)
     {
-        foreach (var pass in _passes)
-            if (pass.Pass.GetType() == type) return true;
-        
+        foreach (var phase in _passes)
+        foreach (var pass in phase)
+            if (pass.Pass.GetType() == type)
+                return true;
+
         return false;
     }
 
     public void TryRemovePass(Type type)
     {
-        for (var i = _passes.Count - 1; i >= 0; i--)
+        for (var i = _passes.Length - 1; i >= 0; i--)
         {
-            if (_passes[i].Pass.GetType() == type)
+            for (var j = 0; j < _passes[i].Count; j++)
             {
-                _passes.RemoveAt(i);
+                if (_passes[i][j].Pass.GetType() == type)
+                {
+                    _passes[i].RemoveAt(i);
+                }
             }
         }
     }
@@ -120,16 +136,8 @@ public sealed class Renderer : IDisposable
         Targets.Dispose();
         Targets = new RenderTargets(_context.Allocator, Swapchain.SurfaceFormat.Format, Swapchain.Extent, MsaaSamples);
         RegisterCoreTargets();
-        NotifyTargetsRecreated();
-        
-        foreach (var l in _listeners) l.OnResize(Targets);
-    }
 
-    private void NotifyTargetsRecreated()
-    {
-        foreach (var (_, pass) in _passes)
-            if (pass is ITargetConsumer c)
-                c.OnTargetsRecreated(Targets);
+        foreach (var l in _listeners) l.OnResize(Targets);
     }
 
     private VkSampleCountFlags GetMaxSampleCount()
@@ -180,7 +188,7 @@ public sealed class Renderer : IDisposable
             throw new InvalidOperationException($"Failed to acquire swapchain image: {result}");
 
         _frameResources[_frameIndex].CommandBuffer.Reset();
-        
+
         return true;
     }
 
@@ -215,10 +223,13 @@ public sealed class Renderer : IDisposable
 
         foreach (var l in _listeners) l.OnPrepare(context);
 
-        foreach (var (_, pass) in _passes)
-        {
-             pass.Record(context, items);
-        }
+        RunPhase(RenderPhase.PreScene, context, items);
+        BeginScene(context);
+        RunPhase(RenderPhase.Scene, context, items);
+        ResolveScene(context);
+        RunPhase(RenderPhase.PostScene, context, items);
+        RunPhase(RenderPhase.Overlay, context, items);
+        RunPhase(RenderPhase.Present, context, items);
 
         foreach (var l in _listeners) l.OnPostRecord(context);
 
@@ -235,6 +246,56 @@ public sealed class Renderer : IDisposable
         );
 
         r.CommandBuffer.End();
+    }
+
+    private void RunPhase(RenderPhase phase, RenderContext ctx, ReadOnlySpan<RenderItem> items)
+    {
+        foreach (var (_, pass) in _passes[(int)phase].AsSpan())
+        {
+            pass.Record(ctx, items);
+        }
+    }
+
+    private unsafe void BeginScene(RenderContext ctx)
+    {
+        var colorAttachment = ctx.Targets.Color.AsColorAttachment(ctx.CommandBuffer);
+        var depthAttachment = ctx.Targets.Depth.AsDepthAttachment(ctx.CommandBuffer);
+
+        ctx.CommandBuffer.BeginRendering(
+            new VkRenderingInfo
+            {
+                RenderArea = new VkRect2D(ctx.Targets.Extent),
+                LayerCount = 1,
+                ColorAttachmentCount = 1,
+                ColorAttachments = &colorAttachment,
+                DepthAttachment = &depthAttachment
+            }
+        );
+        ctx.CommandBuffer.EndRendering();
+        
+        ctx.SetSceneColor(ctx.Targets.Color);
+    }
+
+    private unsafe void ResolveScene(RenderContext ctx)
+    {
+        var colorAttachment = ctx.Targets.Color.AsColorAttachment(ctx.CommandBuffer, resolve: ctx.Targets.ResolvedColor,
+            overwritesAll: true);
+        var depthAttachment = ctx.Targets.Depth.AsDepthAttachment(ctx.CommandBuffer, resolve: ctx.Targets.ResolvedDepth,
+            overwritesAll: true);
+
+        ctx.CommandBuffer.BeginRendering(
+            new VkRenderingInfo
+            {
+                RenderArea = new VkRect2D(ctx.Targets.Extent),
+                LayerCount = 1,
+                ColorAttachmentCount = 1,
+                ColorAttachments = &colorAttachment,
+                DepthAttachment = &depthAttachment
+            }
+        );
+        ctx.CommandBuffer.EndRendering();
+        
+        ctx.SetSceneColor(ctx.Targets.ResolvedColor);
     }
 
     private void SubmitFrame(int imageIndex)
@@ -286,7 +347,7 @@ public sealed class Renderer : IDisposable
     public void Dispose()
     {
         _window.OnFramebufferSize -= OnFramebufferResize;
-        
+
         foreach (var r in _frameResources)
         {
             r.DestroySync(_context.Device);

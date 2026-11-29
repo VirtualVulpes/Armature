@@ -25,12 +25,12 @@ public sealed class EditorRenderFeature : IFrameListener, IDisposable
         
         Picker = new EntityPicker(ctx, _targets);
 
-        renderer.AddPass(new EntityIdPass(pipelines.GetPipeline("Entity Id"), _targets), RenderPhase.PostScene);
-        renderer.AddPass(new SelectionMaskPass(pipelines.GetPipeline("Selection Mask"), _targets), RenderPhase.PostScene);
-        renderer.AddPass(seed, RenderPhase.PostScene);
-        renderer.AddPass(flood, RenderPhase.PostScene);
-        renderer.AddPass(outline, RenderPhase.PostScene);
-        renderer.AddPass(viewport, RenderPhase.PostScene);
+        renderer.AddPass(RenderPhase.PostScene, new EntityIdPass(pipelines.GetPipeline("Entity Id"), _targets));
+        renderer.AddPass(RenderPhase.PostScene, new SelectionMaskPass(pipelines.GetPipeline("Selection Mask"), _targets));
+        renderer.AddPass(RenderPhase.PostScene, seed);
+        renderer.AddPass(RenderPhase.PostScene, flood);
+        renderer.AddPass(RenderPhase.PostScene, outline);
+        renderer.AddPass(RenderPhase.PostScene, viewport);
         
         renderer.AddListener(this);
         renderer.AddListener(Picker);

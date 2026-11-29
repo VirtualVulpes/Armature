@@ -13,8 +13,8 @@ public sealed class OpaquePass : IRenderPass
         var cmd = ctx.CommandBuffer;
         var t = ctx.Targets;
 
-        var colorAttachment = t.Color.AsColorAttachment(cmd, resolve: t.ResolvedColor, overwritesAll: false);
-        var depthAttachment = t.Depth.AsDepthAttachment(cmd, resolve: t.ResolvedDepth, store: false);
+        var colorAttachment = ctx.SceneColor.AsColorAttachment(cmd);
+        var depthAttachment = t.Depth.AsDepthAttachment(cmd);
 
         ctx.CommandBuffer.BeginRendering(
             new VkRenderingInfo

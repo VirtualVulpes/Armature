@@ -32,9 +32,9 @@ public sealed class GraphicsBackend : IDisposable
         TargetMode = targetMode;
 
         CorePipelines.Register(this);
-        Renderer.AddPass(new OpaquePass(), RenderPhase.Scene);
+        Renderer.AddPass(RenderPhase.Scene, new OpaquePass());
         if (TargetMode == GraphicsOutputMode.Swapchain)
-            Renderer.AddPass(new PresentPass(Pipelines.GetPipeline("Present")), RenderPhase.Present);
+            Renderer.AddPass(RenderPhase.Present, new PresentPass(Pipelines.GetPipeline("Present")));
     }
 
     public void SetOutputMode(GraphicsOutputMode mode)
@@ -44,7 +44,7 @@ public sealed class GraphicsBackend : IDisposable
         switch (mode)
         {
             case GraphicsOutputMode.Swapchain:
-                Renderer.AddPass(new PresentPass(Pipelines.GetPipeline("Present")), RenderPhase.Present);
+                Renderer.AddPass(RenderPhase.Present, new PresentPass(Pipelines.GetPipeline("Present")));
                 break;
             case GraphicsOutputMode.Offscreen:
                 Renderer.TryRemovePass(typeof(PresentPass));
