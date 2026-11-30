@@ -35,7 +35,7 @@ public static class TransformExtensions
 
     public static void MoveLocal(ref TransformComponent transform, float3 delta)
     {
-        transform.Position += MathEx.ToDouble(Right(transform) * delta.X + float3.UnitY * delta.Y + Forward(transform) * delta.Z);
+        transform.Position += MathEx.ToDouble(Right(transform) * delta.X + Up(transform) * delta.Y + Forward(transform) * delta.Z);
     }
 
     public static void RotateLocal(ref TransformComponent transform, float3 axis, float angle)
@@ -50,7 +50,7 @@ public static class TransformExtensions
 
     public static float3 Forward(TransformComponent transform) => transform.Rotation * -float3.UnitZ;
     
-
     public static float3 Right(TransformComponent transform) => transform.Rotation * float3.UnitX;
     
+    public static float3 Up(TransformComponent transform) => transform.Rotation * float3.UnitY;
 }

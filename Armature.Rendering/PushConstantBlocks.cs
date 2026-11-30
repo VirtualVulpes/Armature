@@ -55,7 +55,7 @@ public static class PushConstantBlocks
     }
 
     [StructLayout(LayoutKind.Explicit, Size = 32)]
-    public record struct PlanetBlock
+    public record struct CelestialBlock
     {
         [FieldOffset(0)] public float3 Color;
         [FieldOffset(16)] public float3 LightDir;
