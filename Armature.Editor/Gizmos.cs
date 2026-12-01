@@ -90,7 +90,17 @@ public static class Gizmos
         var headLength = float.Min(thickness, len * 0.5f);
         var shaftLength = len - headLength;
 
-        PushOriented(Shape.ArrowShaft, start, d, shaftLength, thickness);
+        const double maxLength = 1e5;
+
+        var count = (int)double.Floor(shaftLength / maxLength);
+        var lastLen = (float)(shaftLength % maxLength);
+
+        for (var i = 0; i < count; i++)
+        {
+            PushOriented(Shape.ArrowShaft, start + dd * i * maxLength, d, (float)maxLength, thickness);
+        }
+
+        PushOriented(Shape.ArrowShaft, start + dd * count * maxLength, d, lastLen, thickness);
         PushOriented(Shape.ArrowHead, start + dd * shaftLength, d, headLength, thickness);
     }
 

@@ -47,7 +47,8 @@ public static class EditorPipelines
             ColorFormat = graphics.SwapchainFormat,
             Samples = graphics.Renderer.MsaaSamples,
             FragmentPushSize = ByteSize.Of<PushConstantBlocks.ColorFragmentBlock>(),
-            Layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout]
+            Layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout],
+            PolygonMode = VkPolygonMode.Line
         });
         
         c.Add("Seed Init", "seed_init.comp", new ComputePipelineOptions
