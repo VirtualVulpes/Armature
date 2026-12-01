@@ -10,7 +10,7 @@ public static class CorePipelines
     public static void Register(GraphicsBackend graphics)
     {
         ShaderLibrary.AddRoot(Path.Combine(AppContext.BaseDirectory, "shaders", "rendering"));
-        
+
         var b = new MeshPipelineBuilder(graphics.Context.Device, graphics.Pipelines);
         DescriptorSetLayoutEx[] layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout];
 

@@ -21,5 +21,9 @@
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
           <LinkBase>shaders/editor/</LinkBase>
         </None>
+        <None Update="shaders\fragment\widget.frag">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+          <LinkBase>shaders/editor/</LinkBase>
+        </None>
     </ItemGroup>
 </Project>

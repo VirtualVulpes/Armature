@@ -33,10 +33,7 @@ public sealed class Editor : IDisposable
 
         _descriptors = new EditorDescriptors(graphics.Context);
         EditorPipelines.Register(
-            graphics.Context.Device,
-            graphics.Pipelines,
-            graphics.Renderer.Swapchain.SurfaceFormat.Format,
-            graphics.CoreDescriptors,
+            graphics,
             _descriptors
         );
         _features =

@@ -10,18 +10,18 @@ namespace Armature.Editor;
 
 public static class EditorPipelines
 {
-    public static void Register(DeviceEx device, PipelineManager pipelines, VkFormat swapchainFormat, CoreDescriptors core, EditorDescriptors editor)
+    public static void Register(GraphicsBackend graphics, EditorDescriptors editor)
     {
         ShaderLibrary.AddRoot(Path.Combine(AppContext.BaseDirectory, "shaders", "editor"));
 
-        var m = new MeshPipelineBuilder(device, pipelines);
-        var c = new ComputePipelineBuilder(device, pipelines);
+        var m = new MeshPipelineBuilder(graphics.Context.Device, graphics.Pipelines);
+        var c = new ComputePipelineBuilder(graphics.Context.Device, graphics.Pipelines);
 
         m.Add("Selection Mask", "world_space.vert", "selection_mask.frag", new MeshPipelineOptions
         {
             ColorFormat = VkFormat.R8UNorm,
             FragmentPushSize = ByteSize.Of<PushConstantBlocks.TextureFragmentBlock>(),
-            Layouts = [core.GlobalLayout, core.PerFrameLayout]
+            Layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout]
         });
 
         m.Add("Entity Id", "world_space.vert", "entity_id.frag", new MeshPipelineOptions
@@ -32,16 +32,24 @@ public static class EditorPipelines
         
         m.Add("Outline Composite", "fullscreen.vert", "outline_composite.frag", new MeshPipelineOptions
         {
-            ColorFormat = swapchainFormat,
+            ColorFormat = graphics.SwapchainFormat,
             FragmentPushSize = ByteSize.Of<int>() * 2,
-            Layouts = [core.GlobalLayout]
+            Layouts = [graphics.CoreDescriptors.GlobalLayout]
         });
         
         m.Add("Viewport Capture", "fullscreen.vert", "viewport_capture.frag", new MeshPipelineOptions
         {
-            ColorFormat = swapchainFormat,
+            ColorFormat = graphics.SwapchainFormat,
             FragmentPushSize = ByteSize.Of<ViewportCapturePass.PushData>(),
-            Layouts = [core.GlobalLayout]
+            Layouts = [graphics.CoreDescriptors.GlobalLayout]
+        });
+        
+        m.Add("Widget", "world_space.vert", "widget.frag", new MeshPipelineOptions
+        {
+            ColorFormat = graphics.SwapchainFormat,
+            Samples = graphics.Renderer.MsaaSamples,
+            FragmentPushSize = ByteSize.Zero,
+            Layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout]
         });
         
         c.Add("Seed Init", "seed_init.comp", new ComputePipelineOptions

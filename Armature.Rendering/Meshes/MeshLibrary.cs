@@ -1,3 +1,5 @@
+using Armature.Vulkan;
+
 namespace Armature.Rendering.Meshes;
 
 public static class MeshLibrary
