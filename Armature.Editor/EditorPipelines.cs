@@ -1,10 +1,8 @@
 using Armature.Editor.Passes;
 using Armature.Rendering;
 using Armature.Rendering.Pipelines;
-using Armature.Vulkan;
 using Brutal;
 using Brutal.VulkanApi;
-using Brutal.VulkanApi.Abstractions;
 
 namespace Armature.Editor;
 
@@ -44,11 +42,11 @@ public static class EditorPipelines
             Layouts = [graphics.CoreDescriptors.GlobalLayout]
         });
         
-        m.Add("Widget", "world_space.vert", "widget.frag", new MeshPipelineOptions
+        m.Add("Gizmo", "world_space.vert", "flat_color.frag", new MeshPipelineOptions
         {
             ColorFormat = graphics.SwapchainFormat,
             Samples = graphics.Renderer.MsaaSamples,
-            FragmentPushSize = ByteSize.Zero,
+            FragmentPushSize = ByteSize.Of<PushConstantBlocks.ColorFragmentBlock>(),
             Layouts = [graphics.CoreDescriptors.GlobalLayout, graphics.CoreDescriptors.PerFrameLayout]
         });
         

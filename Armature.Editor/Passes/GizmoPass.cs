@@ -2,25 +2,25 @@ using Armature.Rendering;
 using Armature.Rendering.Passes;
 using Armature.Vulkan;
 using Brutal;
-using Brutal.Numerics;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
 namespace Armature.Editor.Passes;
 
-public class WidgetPass : IRenderPass
+public class GizmoPass : IRenderPass
 {
     private readonly Pipeline _pipeline;
-    private readonly WidgetSceneData _scene;
+    
+    private readonly GizmoSceneData _scene = new();
 
-    public WidgetPass(Pipeline pipeline, WidgetSceneData scene)
+    public GizmoPass(Pipeline pipeline)
     {
         _pipeline = pipeline;
-        _scene = scene;
     }
 
     public unsafe void Record(in RenderContext ctx, ReadOnlySpan<RenderItem> _)
     {
+        Gizmos.Build(_scene);
         
         var cmd = ctx.CommandBuffer;
         var t = ctx.Targets;
@@ -58,19 +58,24 @@ public class WidgetPass : IRenderPass
                 [ctx.GlobalDescriptorSet, ctx.PerFrameDescriptorSet],
                 null);
 
-        for (var i = 0; i < _scene.WidgetCount; i++)
+        for (var i = 0; i < _scene.GizmoCount; i++)
         {
-            var w = _scene.Widgets[i];
-
-            var model = float4x4.CreateTranslation(w.Position);
+            var w = _scene.Gizmos[i];
             
             var vertPush = new PushConstantBlocks.VertexBlock
             {
-                Mvp = model * ctx.ViewProj,
-                Model = model
+                Mvp = w.Model * ctx.ViewProj,
+                Model = w.Model
             };
             ctx.CommandBuffer.PushConstants(_pipeline.Layout, VkShaderStageFlags.VertexBit, ByteSize.Zero,
                 vertPush);
+            
+            var fragPush = new PushConstantBlocks.ColorFragmentBlock
+            {
+                Color = w.Color
+            };
+            ctx.CommandBuffer.PushConstants(_pipeline.Layout, VkShaderStageFlags.FragmentBit,
+                ByteSize.Of<PushConstantBlocks.VertexBlock>(), fragPush);
             
             ctx.CommandBuffer.BindVertexBuffers(0, [w.Mesh.VertexBuffer], [new ByteSize64(0)]);
             ctx.CommandBuffer.BindIndexBuffer(w.Mesh.IndexBuffer, new ByteSize64(0), VkIndexType.UInt32);

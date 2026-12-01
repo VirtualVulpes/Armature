@@ -3,8 +3,9 @@ using Brutal.Numerics;
 
 namespace Armature.Editor;
 
-public struct WidgetRenderObject
+public struct GizmoRenderObject
 {
-    public float3 Position;
+    public float4x4 Model;
+    public float3 Color;
     public GpuMesh Mesh;
 }
