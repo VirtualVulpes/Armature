@@ -43,16 +43,16 @@ public static class Gizmos
         };
     }
 
-    private static void PushOriented(Shape s, double3 pos, float3 d, float length, float thickness)
+    private static void PushOriented(Shape s, double3 pos, double3 d, double length, double thickness)
     {
-        var z = -d;
-        var helper = float.Abs(z.Y) < 0.99f ? new float3(0, 1, 0) : new float3(1, 0, 0);
-        var x = float3.Normalize(float3.Cross(helper, z));
-        var y = float3.Cross(z, x);
+        var zd = -d;
+        var helper = double.Abs(zd.Y) < 0.99 ? new double3(0, 1, 0) : new double3(1, 0, 0);
+        var xd = double3.Normalize(double3.Cross(helper, zd));
+        var yd = double3.Cross(zd, xd);
 
-        x *= thickness;
-        y *= thickness;
-        z *= length;
+        var x = MathEx.ToFloat(xd * thickness);
+        var y = MathEx.ToFloat(yd * thickness);
+        var z = MathEx.ToFloat(zd * length);
 
         Push(s, pos, new float4x4(
             x.X, x.Y, x.Z, 0,
@@ -78,30 +78,51 @@ public static class Gizmos
     public static void Sphere(double3 center, float radius)
         => Push(Shape.Sphere, center, float4x4.CreateScale(radius));
 
-    public static void Arrow(double3 start, double3 end, float thickness = 1.0f)
+    public static void Arrow(double3 start, double3 end, double worldThickness = 1.0f)
     {
         var delta = end - start;
-        var len = (float)delta.Length();
-        if (len < 1e-6f) return;
+        var length = delta.Length();
+        if (length < 1e-6) return;
 
-        var dd = delta / len;
-        var d = MathEx.ToFloat(delta / len);
+        var d = delta / length;
+        
+        const double minLength = 1.0;
+        
+        var t = double3.Dot(_cameraPos - start, d);
 
-        var headLength = float.Min(thickness, len * 0.5f);
-        var shaftLength = len - headLength;
+        var tc = double.Clamp(t, 0, length);
+        var camDist = double.Max(double3.Distance(start + d * tc, _cameraPos), 0.01);
+        var thickness = double.Clamp(worldThickness, 0.005 * camDist, 0.05 * camDist);
 
-        const double maxLength = 1e5;
+        var headLength = double.Min(thickness * 2, length * 0.5);
+        var shaftLength = length - headLength;
 
-        var count = (int)double.Floor(shaftLength / maxLength);
-        var lastLen = (float)(shaftLength % maxLength);
+        var tShaft = double.Clamp(t, 0, shaftLength);
 
-        for (var i = 0; i < count; i++)
+        Walk(tShaft, shaftLength, start, d, minLength, thickness);
+        Walk(tShaft, 0, start, d, minLength, thickness);
+
+        PushOriented(Shape.ArrowHead, start + d * shaftLength, d, headLength, thickness);
+    }
+
+    private static void Walk(double from, double to, double3 start, double3 d, double minLength,
+        double thickness)
+    {
+        var dir = Math.Sign(to - from);
+        var a = from;
+
+        while (dir * (to - a) > 0)
         {
-            PushOriented(Shape.ArrowShaft, start + dd * i * maxLength, d, (float)maxLength, thickness);
-        }
+            var dist = double3.Distance(start + d * a, _cameraPos);
+            var len = double.Max(minLength, 0.25 * dist);
+            var b = a + dir * len;
+            if (dir * (to - b) < 0) b = to;
 
-        PushOriented(Shape.ArrowShaft, start + dd * count * maxLength, d, lastLen, thickness);
-        PushOriented(Shape.ArrowHead, start + dd * shaftLength, d, headLength, thickness);
+            var lo = double.Min(a, b);
+            var hi = double.Max(a, b);
+            PushOriented(Shape.ArrowShaft, start + d * lo, d, hi - lo, thickness);
+            a = b;
+        }
     }
 
     public static void Cube(double3 center, float sideLength)
