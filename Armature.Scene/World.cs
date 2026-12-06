@@ -134,6 +134,20 @@ public sealed partial class World
         ValidateEntity(entity);
         return GetPool<T>().Has(entity);
     }
+    
+    public bool TryGetComponent<T>(Entity entity, out T component) where T : struct
+    {
+        ValidateEntity(entity);
+
+        if(GetPool<T>().Has(entity))
+        {
+            component = GetComponent<T>(entity);
+            return true;
+        }
+
+        component = default;
+        return false;
+    }
 
     public ref T GetComponent<T>(Entity entity) where T : struct
     {
