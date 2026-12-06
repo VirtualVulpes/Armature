@@ -143,6 +143,11 @@ public static class Gizmos
         Arrow(pos, pos + double3.NormalizeOrZero(z) * length, thickness);
         Color = saved;
     }
+    
+    public static void Axes(double3 pos, doubleQuat rot, double length = 1.0f, float thickness = 1.0f)
+    {
+        Axes(pos, double4x4.CreateFromQuaternion(rot), length, thickness);
+    }
 
     internal static void Build(GizmoSceneData scene)
     {
