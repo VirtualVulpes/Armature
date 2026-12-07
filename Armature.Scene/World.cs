@@ -137,6 +137,9 @@ public sealed partial class World
     
     public bool TryGetComponent<T>(Entity entity, out T component) where T : struct
     {
+        component = default;
+        if (entity == Entity.Invalid) return false;
+        
         ValidateEntity(entity);
 
         if(GetPool<T>().Has(entity))
@@ -145,7 +148,6 @@ public sealed partial class World
             return true;
         }
 
-        component = default;
         return false;
     }
 
