@@ -186,6 +186,10 @@ public sealed class Inspector : IEditorWindow
         ImGui.Text($"Z Near {c.ZNear}");
         ImGui.Text($"Z Far {c.ZFar}");
         ImGui.Text($"Speed {c.Speed}");
+        
+        ImGui.Text($"Yaw {c.Yaw}");
+        ImGui.Text($"Pitch {c.Pitch}");
+        ImGui.Text($"Frame {c.Frame}");
     }
 
     private void DrawMesh(ref MeshComponent c)

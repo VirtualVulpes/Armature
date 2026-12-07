@@ -118,7 +118,7 @@ public sealed record CameraDef : IComponentDef
         world.AddComponent(entity,
             new CameraComponent
             {
-                AspectRatio = AspectRatio, Fov = Fov, ZNear = ZNear, ZFar = ZFar, Speed = Speed
+                AspectRatio = AspectRatio, Fov = Fov, ZNear = ZNear, ZFar = ZFar, Speed = Speed, Yaw = 0.0f, Pitch = 0.0f, Frame = floatQuat.Identity
             });
     }
 }
